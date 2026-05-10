@@ -1,0 +1,30 @@
+{
+  "site": {
+    "assets": [
+      {
+        "role": "hero",
+        "prompt": "A warm cinematic still of a single vintage ribbon microphone suspended in soft golden light against a cream paper backdrop #f4ebd9, with a deep rust-red #c8442a velvet curtain blurred behind it, subtle film grain, painterly chiaroscuro, evokes oratory and pulpit and radio broadcast, no text, no logos, no people, no hands"
+      },
+      {
+        "role": "section-1",
+        "prompt": "An overhead still life of a closed mechanical keyboard half-buried under a layer of soft cream paper #f4ebd9, lit cold and flat from above, muted shadow, conveys obsolescence and silence, deep brown #2a1810 accents, no text, no logos, no hands"
+      },
+      {
+        "role": "section-2",
+        "prompt": "Four abstract painterly icons arranged in a 2x2 grid, each a single brushstroke gesture in rust-red ink #c8442a on cream paper #f4ebd9 — one suggesting an open mouth, one a spiral (narration), one a quill-like line (dictation), one a curling flame (invocation). Sumi-e influence. No text, no logos."
+      },
+      {
+        "role": "section-3",
+        "prompt": "A single empty wooden lectern photographed straight-on in a cavernous warm-lit hall, deep brown wood #2a1810, dust motes in a single shaft of light, cream walls #f4ebd9, rust-red carpet runner #c8442a, painterly, no people, no text, no logos"
+      },
+      {
+        "role": "signature-product",
+        "prompt": "A small ornate brass lamp shaped like a stylized ear, glowing softly from within with warm rust-orange light #c8442a, sitting on a cream paper surface #f4ebd9, deep brown shadow #2a1810, painterly product still, evokes a genie's lamp crossed with a listening device, no text, no logos"
+      },
+      {
+        "role": "detail",
+        "prompt": "Macro photograph of an old phonograph horn opening, brass and patina, lit warm, cream background #f4ebd9, rust-red interior glow #c8442a, painterly, evokes amplified voice, no text, no logos"
+      }
+    ]
+  }
+}

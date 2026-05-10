@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Jelly — A social network for orators</title>
+  <meta name="description" content="The web was built for the quiet. Jelly is the first social network for the loud, the lyrical, the rhetorical. Open your mouth. Begin.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <meta property="og:title" content="Jelly — A social network for orators">
+  <meta property="og:description" content="The web was built for the quiet. Jelly is the first social network for the loud, the lyrical, the rhetorical.">
+  <meta property="og:image" content="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg0: #f4ebd9;
+      --bg1: #f9f3e9;
+      --bg2: #fdfcf9;
+      --ink0: #2a1810;
+      --ink1: #48382e;
+      --ink-mute: #85776a;
+      --line: #d6cbbb;
+      --line-strong: #b7ac9d;
+      --accent: #c8442a;
+      --accent-soft: #e2a893;
+      --display: 'Fraunces', Georgia, serif;
+      --body: 'Inter', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg0);
+      color: var(--ink0);
+      font-family: var(--body);
+      font-size: clamp(15px, 0.5vw + 13px, 17px);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
+      position: relative;
+    }
+    /* paper grain */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16  0 0 0 0 .09  0 0 0 0 .06  0 0 0 .35 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      opacity: .12;
+      mix-blend-mode: multiply;
+    }
+    body > * { position: relative; z-index: 2; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(22px, 4vw, 36px); }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono); font-size: 11px; line-height: 1;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 22px;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg0) 86%, transparent);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+    nav .brand {
+      font-family: var(--display); font-weight: 600; font-size: 22px;
+      color: var(--ink0); letter-spacing: -0.02em;
+      text-decoration: none;
+      font-style: italic;
+    }
+    nav .brand .dot { color: var(--accent); }
+    nav .links { display: flex; gap: 28px; align-items: center; }
+    nav .links a { color: var(--ink1); text-decoration: none; font-size: 14px; transition: color .15s; }
+    nav .links a:hover { color: var(--accent); }
+    nav .nav-cta {
+      padding: 9px 18px; min-height: 40px;
+      background: var(--ink0); color: var(--bg0);
+      border-radius: 999px; font-weight: 500; font-size: 13px;
+      display: inline-flex; align-items: center;
+      transition: background .15s;
+    }
+    nav .nav-cta:hover { background: var(--accent); color: var(--bg0); }
+    @media (max-width: 720px) { nav .links a:not(.nav-cta) { display: none; } }
+
+    /* HERO */
+    .hero { padding: clamp(70px, 12vw, 140px) 0 clamp(80px, 12vw, 130px); position: relative; }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 60% at 80% 20%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 65%);
+      z-index: -1;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr; gap: 56px; align-items: center;
+    }
+    @media (min-width: 920px) {
+      .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 80px; }
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(48px, 9vw, 108px);
+      line-height: 0.96; letter-spacing: -0.035em;
+      font-weight: 500;
+      margin-top: 14px;
+      max-width: 12ch;
+    }
+    .hero h1 em {
+      font-style: italic; font-weight: 400;
+      color: var(--accent);
+    }
+    .hero h1 .ampersand { color: var(--accent); font-style: italic; font-weight: 400; }
+    .hero .sub {
+      color: var(--ink1); margin-top: 30px;
+      font-size: clamp(18px, 1vw + 14px, 22px);
+      line-height: 1.55; max-width: 52ch;
+    }
+    .hero .sub b { color: var(--ink0); font-weight: 500; font-style: italic; font-family: var(--display); }
+    .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 38px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: 52px; padding: 0 26px;
+      border-radius: 999px; font-weight: 500; font-size: 15px;
+      text-decoration: none; transition: transform .2s ease, background .2s ease, color .2s ease;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary { background: var(--ink0); color: var(--bg0); }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+    .btn-secondary { background: transparent; color: var(--ink0); border: 1px solid var(--line-strong); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn .arrow { transition: transform .2s; }
+    .btn:hover .arrow { transform: translateX(3px); }
+
+    /* HERO ILLUSTRATION — SVG ribbon mic */
+    .hero-illo {
+      width: 100%; aspect-ratio: 4/5; max-width: 460px; margin-left: auto;
+      display: block;
+      filter: drop-shadow(0 30px 60px rgba(42, 24, 16, 0.18));
+    }
+
+    /* SECTION SCAFFOLD */
+    section.composed { padding: clamp(72px, 10vw, 130px) 0; position: relative; }
+    section.composed h2 {
+      font-family: var(--display); font-weight: 500;
+      font-size: clamp(32px, 5vw, 56px); line-height: 1.05;
+      letter-spacing: -0.025em;
+      max-width: 22ch;
+    }
+    section.composed h2 em { font-style: italic; color: var(--accent); font-weight: 400; }
+    section.composed p { color: var(--ink1); font-size: clamp(16px, 0.6vw + 14px, 19px); line-height: 1.6; max-width: 58ch; }
+    section.composed p + p { margin-top: 18px; }
+
+    .rule { height: 1px; background: var(--line); width: 100%; }
+    .rule.double { height: 4px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background: transparent; }
+
+    /* I — MANIFESTO */
+    .manifesto h2 { margin-bottom: 36px; }
+    .manifesto h2 em { display: block; }
+    .manifesto-grid { display: grid; grid-template-columns: 1fr; gap: 56px; align-items: start; }
+    @media (min-width: 920px) { .manifesto-grid { grid-template-columns: 1.4fr 1fr; gap: 80px; } }
+    .manifesto-body p:first-of-type::first-letter {
+      font-family: var(--display); font-style: italic; font-weight: 500;
+      font-size: 5.2em; float: left; line-height: 0.82;
+      padding: 8px 14px 0 0; color: var(--accent);
+    }
+    .manifesto-illo {
+      aspect-ratio: 4/5; background: var(--bg1);
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: 32px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 0 var(--line-strong);
+    }
+    .manifesto-illo svg { width: 100%; height: auto; }
+
+    /* II — VERBS (FOUR PILLARS) */
+    .verbs { background: var(--bg1); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .verbs-head { max-width: 56ch; margin-bottom: 56px; }
+    .verbs-grid {
+      display: grid; gap: 1px; background: var(--line);
+      grid-template-columns: 1fr;
+      border: 1px solid var(--line);
+    }
+    @media (min-width: 640px) { .verbs-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 980px) { .verbs-grid { grid-template-columns: repeat(4, 1fr); } }
+    .verb {
+      padding: 38px 30px;
+      background: var(--bg1);
+      transition: background .2s ease;
+      position: relative;
+    }
+    .verb:hover { background: var(--bg2); }
+    .verb .num {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.2em; color: var(--ink-mute);
+      margin-bottom: 28px;
+    }
+    .verb .icon { width: 56px; height: 56px; margin-bottom: 24px; color: var(--accent); }
+    .verb .icon svg { width: 100%; height: 100%; }
+    .verb h3 {
+      font-family: var(--display); font-weight: 600;
+      font-size: 30px; letter-spacing: -0.01em;
+      margin-bottom: 12px;
+      color: var(--ink0);
+    }
+    .verb p { color: var(--ink1); font-size: 15px; line-height: 1.55; }
+
+    /* III — NOT THAT, THIS */
+    .compare h2 { margin-bottom: 24px; }
+    .compare > .wrap > p.lede { margin-bottom: 56px; max-width: 62ch; font-size: clamp(17px, 0.7vw + 14px, 20px); }
+    .compare-table {
+      border-top: 4px double var(--line-strong);
+      border-bottom: 4px double var(--line-strong);
+    }
+    .compare-row {
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+      padding: 28px 0; border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 720px) {
+      .compare-row { grid-template-columns: 1fr 2fr; gap: 32px; align-items: baseline; }
+    }
+    .compare-row:last-child { border-bottom: none; }
+    .compare-row.featured { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 10%, transparent), transparent); padding: 32px 24px; margin: 0 -24px; border-radius: 6px; }
+    .compare-row.featured .compare-label { color: var(--accent); }
+    .compare-label {
+      font-family: var(--display); font-weight: 500;
+      font-size: clamp(22px, 1.5vw + 14px, 28px);
+      color: var(--ink0); letter-spacing: -0.01em;
+    }
+    .compare-label .marker { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); margin-right: 10px; letter-spacing: 0.2em; vertical-align: 6px; }
+    .compare-value {
+      font-size: clamp(15px, 0.5vw + 14px, 17px);
+      color: var(--ink1); line-height: 1.55;
+    }
+
+    /* IV — PULL QUOTE / CREED */
+    .creed {
+      background: var(--ink0); color: var(--bg0);
+      text-align: center;
+      padding: clamp(96px, 14vw, 180px) 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .creed::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .creed .wrap { position: relative; }
+    .creed .eyebrow { color: var(--accent-soft); }
+    .creed h2 {
+      font-family: var(--display); font-style: italic; font-weight: 400;
+      font-size: clamp(40px, 6.5vw, 80px); line-height: 1.05;
+      letter-spacing: -0.025em;
+      max-width: 16ch; margin: 0 auto 36px;
+      color: var(--bg0);
+    }
+    .creed .credo {
+      max-width: 56ch; margin: 0 auto;
+      color: color-mix(in srgb, var(--bg0) 78%, var(--accent));
+      font-size: clamp(17px, 0.7vw + 14px, 20px); line-height: 1.55;
+    }
+    .creed .credo b { color: var(--bg0); font-weight: 500; font-style: italic; font-family: var(--display); }
+
+    /* V — JELLY GENIE */
+    .genie-grid {
+      display: grid; grid-template-columns: 1fr; gap: 56px; align-items: center;
+    }
+    @media (min-width: 920px) { .genie-grid { grid-template-columns: 1fr 1.05fr; gap: 80px; } }
+    .genie-illo {
+      aspect-ratio: 1/1; max-width: 460px; margin: 0 auto;
+      background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 60%), var(--bg1);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 40px; display: flex; align-items: center; justify-content: center;
+    }
+    .genie-illo svg { width: 100%; height: auto; }
+    .genie h2 { margin-bottom: 28px; }
+    .genie h2 em { font-style: italic; color: var(--accent); }
+    .genie .lede { font-size: clamp(18px, 0.7vw + 14px, 22px); color: var(--ink0); font-family: var(--display); font-weight: 400; line-height: 1.4; margin-bottom: 24px; max-width: 48ch; }
+    .genie .lede em { font-style: italic; color: var(--accent); }
+    .genie .invocation {
+      margin-top: 36px; padding: 24px 28px;
+      background: var(--bg1);
+      border-left: 3px solid var(--accent);
+      font-family: var(--mono); font-size: 13px; line-height: 1.7;
+      color: var(--ink1);
+    }
+    .genie .invocation .who { color: var(--accent); display: inline-block; min-width: 70px; }
+
+    /* VI — WHO IT'S FOR */
+    .who { background: var(--bg1); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .who-head { max-width: 56ch; margin-bottom: 56px; }
+    .who-grid {
+      display: grid; gap: 28px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 640px) { .who-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 920px) { .who-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    .who-card {
+      padding: 30px 28px 32px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      transition: border-color .2s, transform .2s;
+    }
+    .who-card:hover { border-color: var(--accent-soft); transform: translateY(-2px); }
+    .who-card .roman {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.22em; color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .who-card h3 {
+      font-family: var(--display); font-weight: 500; font-style: italic;
+      font-size: 26px; letter-spacing: -0.01em;
+      color: var(--ink0); margin-bottom: 10px;
+    }
+    .who-card p { color: var(--ink1); font-size: 15px; line-height: 1.55; }
+
+    /* VII — CTA BAND */
+    .begin {
+      padding: clamp(96px, 14vw, 160px) 0;
+    }
+    .begin .wrap { text-align: center; max-width: 760px; }
+    .begin h2 {
+      font-family: var(--display); font-style: italic; font-weight: 400;
+      font-size: clamp(48px, 8vw, 96px); line-height: 1.0;
+      letter-spacing: -0.03em;
+      max-width: 14ch; margin: 0 auto 28px;
+    }
+    .begin h2 em { color: var(--accent); }
+    .begin p { color: var(--ink1); font-size: clamp(17px, 0.6vw + 14px, 20px); margin: 0 auto 40px; max-width: 50ch; }
+    .begin .ctas { justify-content: center; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--line); padding: 56px 0 80px; background: var(--bg0); }
+    footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px; align-items: end; }
+    footer .col-brand { max-width: 30ch; }
+    footer .brand {
+      font-family: var(--display); font-style: italic; font-weight: 600;
+      font-size: 24px; color: var(--ink0); letter-spacing: -0.02em;
+    }
+    footer .brand .dot { color: var(--accent); }
+    footer .tag {
+      margin-top: 8px; font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-mute);
+    }
+    footer .colophon {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--ink-mute);
+      text-align: right; max-width: 30ch;
+    }
+    footer .colophon a { color: var(--ink1); text-decoration: none; }
+    footer .colophon a:hover { color: var(--accent); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .fade-up { opacity: 0; transform: translateY(24px); animation: fadeUp 1s cubic-bezier(.2,.7,.2,1) forwards; }
+      .d1 { animation-delay: .08s; } .d2 { animation-delay: .16s; } .d3 { animation-delay: .24s; } .d4 { animation-delay: .32s; }
+      @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <a href="#" class="brand">jelly<span class="dot">.</span></a>
+    <div class="links">
+      <a href="#thesis">Manifesto</a>
+      <a href="#verbs">Verbs</a>
+      <a href="#genie">Genie</a>
+      <a href="#begin" class="nav-cta">Begin</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow fade-up">§ Jelly — a social network for orators</span>
+      <h1 class="fade-up d1">speak<span class="ampersand">.</span><br><em>narrate.</em><br>invoke<span class="ampersand">.</span></h1>
+      <p class="sub fade-up d2">The web was built for the quiet — <b>keyboard captains</b> tapping graphical text at one another. Jelly is the first social network for the loud, the lyrical, the rhetorical. Open your mouth. Begin.</p>
+      <div class="ctas fade-up d3">
+        <a href="#begin" class="btn btn-primary">Begin an oration <span class="arrow">→</span></a>
+        <a href="#genie" class="btn btn-secondary">Meet Jelly Genie</a>
+      </div>
+    </div>
+    <div class="fade-up d2">
+      <!-- HERO: ribbon mic -->
+      <svg class="hero-illo" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-label="A vintage ribbon microphone">
+        <defs>
+          <radialGradient id="micLight" cx="50%" cy="35%" r="55%">
+            <stop offset="0%" stop-color="#c8442a" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#c8442a" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="micBody" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#48382e"/>
+            <stop offset="100%" stop-color="#2a1810"/>
+          </linearGradient>
+          <linearGradient id="ribbon" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#c8442a"/>
+            <stop offset="100%" stop-color="#7a2516"/>
+          </linearGradient>
+        </defs>
+        <!-- velvet curtain backdrop -->
+        <ellipse cx="200" cy="180" rx="220" ry="180" fill="url(#micLight)"/>
+        <!-- hanging cable -->
+        <line x1="200" y1="10" x2="200" y2="120" stroke="#2a1810" stroke-width="2"/>
+        <!-- yoke -->
+        <rect x="195" y="118" width="10" height="22" fill="#2a1810"/>
+        <path d="M 145 145 Q 145 130 165 130 L 235 130 Q 255 130 255 145 L 255 175 Q 255 188 240 188 L 160 188 Q 145 188 145 175 Z" fill="none" stroke="#2a1810" stroke-width="2.5"/>
+        <!-- mic body -->
+        <rect x="155" y="148" width="90" height="220" rx="14" fill="url(#micBody)" stroke="#1a0e08" stroke-width="1.5"/>
+        <!-- top grille -->
+        <rect x="165" y="160" width="70" height="120" rx="6" fill="#1a0e08"/>
+        <!-- grille pattern -->
+        <g stroke="#48382e" stroke-width="1.2">
+          <line x1="165" y1="172" x2="235" y2="172"/>
+          <line x1="165" y1="184" x2="235" y2="184"/>
+          <line x1="165" y1="196" x2="235" y2="196"/>
+          <line x1="165" y1="208" x2="235" y2="208"/>
+          <line x1="165" y1="220" x2="235" y2="220"/>
+          <line x1="165" y1="232" x2="235" y2="232"/>
+          <line x1="165" y1="244" x2="235" y2="244"/>
+          <line x1="165" y1="256" x2="235" y2="256"/>
+          <line x1="165" y1="268" x2="235" y2="268"/>
+        </g>
+        <!-- ribbon glow line -->
+        <rect x="196" y="166" width="8" height="108" fill="url(#ribbon)" opacity=".9"/>
+        <!-- band -->
+        <rect x="155" y="284" width="90" height="14" fill="#1a0e08"/>
+        <!-- lower body -->
+        <rect x="170" y="298" width="60" height="60" rx="4" fill="#1a0e08"/>
+        <circle cx="200" cy="328" r="4" fill="#c8442a"/>
+        <!-- stand -->
+        <rect x="190" y="358" width="20" height="80" fill="#2a1810"/>
+        <ellipse cx="200" cy="445" rx="80" ry="14" fill="#2a1810"/>
+        <!-- subtle highlight -->
+        <rect x="158" y="148" width="6" height="220" rx="3" fill="#85776a" opacity=".25"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- I — THESIS -->
+<section class="composed manifesto" id="thesis">
+  <div class="wrap">
+    <span class="eyebrow">§ I — Thesis</span>
+    <div class="manifesto-grid">
+      <div class="manifesto-body">
+        <h2>Every prior network was built for the <em>silent.</em></h2>
+        <p>Facebook, Twitter, Instagram, TikTok — these are reading rooms with pictures. You sit. You type. You scroll. The mouth stays closed.</p>
+        <p>The keyboard captain rules them all: a creature of graphical text, fluent in punctuation, allergic to breath. The whole web has been engineered around their preferences — the comment box, the quote-tweet, the screenshotted note.</p>
+        <p>Jelly is something else. Jelly is for the ones who would rather speak than type — who think in cadence, not in characters. The throat is the medium. The room is the feed.</p>
+      </div>
+      <div class="manifesto-illo">
+        <!-- buried keyboard -->
+        <svg viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg" aria-label="A mechanical keyboard half-buried under paper">
+          <!-- paper sheet behind -->
+          <rect x="20" y="20" width="260" height="320" fill="#f9f3e9" stroke="#d6cbbb"/>
+          <!-- ink stain corner -->
+          <circle cx="248" cy="50" r="12" fill="#c8442a" opacity=".22"/>
+          <!-- keyboard tilted -->
+          <g transform="translate(150 220) rotate(-8) translate(-110 -40)">
+            <rect x="0" y="0" width="220" height="80" rx="6" fill="#2a1810"/>
+            <g fill="#48382e">
+              <rect x="10" y="10" width="20" height="20" rx="3"/>
+              <rect x="34" y="10" width="20" height="20" rx="3"/>
+              <rect x="58" y="10" width="20" height="20" rx="3"/>
+              <rect x="82" y="10" width="20" height="20" rx="3"/>
+              <rect x="106" y="10" width="20" height="20" rx="3"/>
+              <rect x="130" y="10" width="20" height="20" rx="3"/>
+              <rect x="154" y="10" width="20" height="20" rx="3"/>
+              <rect x="178" y="10" width="32" height="20" rx="3"/>
+              <rect x="10" y="34" width="24" height="20" rx="3"/>
+              <rect x="38" y="34" width="20" height="20" rx="3"/>
+              <rect x="62" y="34" width="20" height="20" rx="3"/>
+              <rect x="86" y="34" width="20" height="20" rx="3"/>
+              <rect x="110" y="34" width="20" height="20" rx="3"/>
+              <rect x="134" y="34" width="20" height="20" rx="3"/>
+              <rect x="158" y="34" width="20" height="20" rx="3"/>
+              <rect x="182" y="34" width="28" height="20" rx="3"/>
+              <rect x="10" y="58" width="80" height="12" rx="3"/>
+              <rect x="94" y="58" width="60" height="12" rx="3"/>
+              <rect x="158" y="58" width="52" height="12" rx="3"/>
+            </g>
+          </g>
+          <!-- paper covering bottom half -->
+          <path d="M 0 220 Q 60 200 150 215 T 300 220 L 300 360 L 0 360 Z" fill="#f4ebd9"/>
+          <path d="M 0 220 Q 60 200 150 215 T 300 220" fill="none" stroke="#d6cbbb" stroke-width="1.5"/>
+          <!-- caption -->
+          <text x="150" y="320" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="3" fill="#85776a">OBSOLETE INSTRUMENT</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- II — VERBS -->
+<section class="composed verbs" id="verbs">
+  <div class="wrap">
+    <div class="verbs-head">
+      <span class="eyebrow">§ II — Verbs</span>
+      <h2>Four things you do on <em>Jelly.</em></h2>
+    </div>
+    <div class="verbs-grid">
+      <article class="verb">
+        <div class="num">i.</div>
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <!-- open mouth gesture -->
+            <path d="M 8 28 Q 28 6 48 28 Q 28 50 8 28 Z"/>
+            <path d="M 14 28 Q 28 18 42 28 Q 28 38 14 28 Z" fill="currentColor" fill-opacity=".15"/>
+          </svg>
+        </div>
+        <h3>Orate.</h3>
+        <p>Deliver. Hold the room. One voice, one thread, one take.</p>
+      </article>
+
+      <article class="verb">
+        <div class="num">ii.</div>
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <!-- spiral -->
+            <path d="M 28 28 m -2 0 a 2 2 0 1 1 4 0 a 5 5 0 1 1 -10 0 a 9 9 0 1 1 18 0 a 13 13 0 1 1 -26 0 a 18 18 0 1 1 36 0"/>
+          </svg>
+        </div>
+        <h3>Narrate.</h3>
+        <p>Tell it long. Tell it slow. Episodes, arcs, returns.</p>
+      </article>
+
+      <article class="verb">
+        <div class="num">iii.</div>
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <!-- quill -->
+            <path d="M 12 44 L 38 18"/>
+            <path d="M 30 12 Q 44 8 48 22 Q 36 26 30 12 Z" fill="currentColor" fill-opacity=".15"/>
+            <path d="M 12 44 Q 14 36 22 34"/>
+          </svg>
+        </div>
+        <h3>Dictate.</h3>
+        <p>Speak it into the world. Letters, decrees, lists, prayers.</p>
+      </article>
+
+      <article class="verb">
+        <div class="num">iv.</div>
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <!-- flame -->
+            <path d="M 28 8 Q 22 18 24 26 Q 16 26 16 36 Q 16 48 28 48 Q 40 48 40 36 Q 40 28 34 24 Q 34 16 28 8 Z" fill="currentColor" fill-opacity=".15"/>
+            <path d="M 28 22 Q 24 30 28 38 Q 32 30 28 22 Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3>Invoke.</h3>
+        <p>Summon Jelly Genie. Ask aloud. Receive aloud.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- III — NOT A VOICE ROOM -->
+<section class="composed compare">
+  <div class="wrap">
+    <span class="eyebrow">§ III — Not that, this</span>
+    <h2>Jelly is <em>not</em> a voice room.</h2>
+    <p class="lede">Clubhouse, Spaces, and their kin built halls for group conversation — many mouths, one fading moment, all in the same room at the same hour. Jelly is the opposite shape: one voice, many listeners, a permanent record. Built for delivery, not debate.</p>
+    <div class="compare-table">
+
+      <div class="compare-row">
+        <div class="compare-label"><span class="marker">a.</span>Clubhouse · Spaces</div>
+        <div class="compare-value">Group rooms. Many mouths, one fading moment. You had to be there.</div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-label"><span class="marker">b.</span>Podcasts</div>
+        <div class="compare-value">Monologue — but gated by production. Mics, edits, intros, sponsors. Jelly is monologue made casual.</div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-label"><span class="marker">c.</span>Voice notes</div>
+        <div class="compare-value">Private and transactional. A reply to one friend. Jelly is public and performative — built for an audience, not an inbox.</div>
+      </div>
+
+      <div class="compare-row featured">
+        <div class="compare-label"><span class="marker">d.</span>Jelly</div>
+        <div class="compare-value">Solo voice. Permanent. Social. Searchable. Summonable. You speak once; the room is always listening; the words don't disappear.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- IV — CREED -->
+<section class="composed creed">
+  <div class="wrap">
+    <span class="eyebrow">§ IV — Creed</span>
+    <h2>The mouth was the <em>first</em> interface.</h2>
+    <p class="credo">Before the keyboard, before the screen, before the feed — there was <b>the voice in the room.</b> Sermon, story, speech, song. Jelly returns the web to its oldest verb.</p>
+  </div>
+</section>
+
+<!-- V — JELLY GENIE -->
+<section class="composed genie" id="genie">
+  <div class="wrap">
+    <div class="genie-grid">
+      <div class="genie-illo">
+        <!-- ear-shaped lamp -->
+        <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-label="A lamp shaped like a stylized ear, glowing softly">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="#c8442a" stop-opacity=".55"/>
+              <stop offset="60%" stop-color="#c8442a" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#c8442a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="brass" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stop-color="#c8442a"/>
+              <stop offset="60%" stop-color="#7a2516"/>
+              <stop offset="100%" stop-color="#48382e"/>
+            </linearGradient>
+          </defs>
+          <!-- glow halo -->
+          <circle cx="180" cy="200" r="170" fill="url(#glow)"/>
+          <!-- shadow on ground -->
+          <ellipse cx="180" cy="320" rx="120" ry="14" fill="#2a1810" opacity=".25"/>
+          <!-- base plate -->
+          <ellipse cx="180" cy="306" rx="100" ry="12" fill="#48382e"/>
+          <rect x="120" y="290" width="120" height="16" rx="3" fill="#2a1810"/>
+          <!-- ornate stem -->
+          <rect x="170" y="276" width="20" height="14" fill="#48382e"/>
+          <!-- lamp body (ear shape) -->
+          <path d="M 180 80
+                   C 240 80 270 130 268 180
+                   C 266 220 248 244 232 252
+                   C 218 258 210 268 212 282
+                   C 213 290 200 290 188 286
+                   C 168 280 140 270 122 248
+                   C 100 220 96 180 110 140
+                   C 124 100 152 80 180 80 Z"
+                fill="url(#brass)" stroke="#2a1810" stroke-width="2"/>
+          <!-- inner ear whorl -->
+          <path d="M 200 170
+                   Q 180 150 168 168
+                   Q 156 188 178 200
+                   Q 198 210 208 196
+                   Q 218 178 200 170 Z"
+                fill="#1a0e08" stroke="#c8442a" stroke-width="1.4" opacity=".95"/>
+          <!-- glow inside -->
+          <ellipse cx="186" cy="180" rx="38" ry="46" fill="#c8442a" opacity=".35"/>
+          <!-- spout / lamp tip -->
+          <path d="M 268 158 Q 296 152 304 170 Q 296 178 268 174" fill="url(#brass)" stroke="#2a1810" stroke-width="2"/>
+          <!-- wisps of smoke -->
+          <g stroke="#c8442a" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round">
+            <path d="M 304 162 Q 310 140 300 122 Q 290 108 304 92"/>
+            <path d="M 320 150 Q 328 132 322 116"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <span class="eyebrow">§ V — Jelly Genie</span>
+        <h2>A <em>genie</em> that listens, then answers in kind.</h2>
+        <p class="lede">Not a chatbot. A counterpart.</p>
+        <p>Speak your wish aloud. The Genie hears, considers, and replies in a voice you can keep — a take, not a transcript. It can summon a guest, draft an oration, narrate a thread back to you, or simply listen until you've finished the thought.</p>
+        <p>Where chatbots produce essays nobody asked for, the Genie produces speech you'd actually replay.</p>
+
+        <div class="invocation">
+          <div><span class="who">you ›</span>genie, summarize my last seven jellies as a single oration.</div>
+          <div><span class="who">genie ›</span>here. four minutes. one voice. ready.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VI — WHO IT'S FOR -->
+<section class="composed who">
+  <div class="wrap">
+    <div class="who-head">
+      <span class="eyebrow">§ VI — Who it's for</span>
+      <h2>Fans of <em>rhetoric.</em></h2>
+      <p style="margin-top:18px">Jelly is for anyone whose first instinct is to say it out loud. Six callings; one mouth.</p>
+    </div>
+    <div class="who-grid">
+      <article class="who-card">
+        <div class="roman">i.</div>
+        <h3>The preacher.</h3>
+        <p>You have a thing to say and a Sunday to say it on. Jelly is your pulpit between pulpits.</p>
+      </article>
+      <article class="who-card">
+        <div class="roman">ii.</div>
+        <h3>The storyteller.</h3>
+        <p>You think in arcs, not posts. Jelly lets the tale run long and the audience return.</p>
+      </article>
+      <article class="who-card">
+        <div class="roman">iii.</div>
+        <h3>The teacher.</h3>
+        <p>Lecture without a lecture hall. One topic, one take, found again by the student who needed it.</p>
+      </article>
+      <article class="who-card">
+        <div class="roman">iv.</div>
+        <h3>The poet.</h3>
+        <p>The page swallowed your line breaks. The mouth gives them back. Jelly is the reading, not the book.</p>
+      </article>
+      <article class="who-card">
+        <div class="roman">v.</div>
+        <h3>The polemicist.</h3>
+        <p>The argument lives in the voice — the pace, the pauses, the rise. Jelly preserves the heat the typed reply loses.</p>
+      </article>
+      <article class="who-card">
+        <div class="roman">vi.</div>
+        <h3>The host.</h3>
+        <p>Open the show. Greet the room. Pass the mic to the Genie. End the show. Repeat.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- VII — BEGIN -->
+<section class="composed begin" id="begin">
+  <div class="wrap">
+    <span class="eyebrow">§ VII — Begin</span>
+    <h2>Open your <em>mouth.</em></h2>
+    <p>Jelly is in early days. If you would rather speak than type, you belong here. There is no app to download yet, no waitlist tier to game. Just the first verb of the web, returning.</p>
+    <div class="ctas">
+      <a href="https://jellyjelly.com" class="btn btn-primary">Begin an oration <span class="arrow">→</span></a>
+      <a href="#genie" class="btn btn-secondary">Summon the Genie</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <div class="col-brand">
+      <div class="brand">jelly<span class="dot">.</span></div>
+      <div class="tag">A network for orators</div>
+    </div>
+    <div class="colophon">
+      Made for <a href="https://jellyjelly.com">@marmo</a> · 2026-05-10<br>
+      <span style="font-style:italic;font-family:'Fraunces',serif;text-transform:none;letter-spacing:0;color:#48382e;font-size:13px;">the open mouth · the lamp · the lectern</span>
+    </div>
+  </div>
+</footer>
+
+<a href="https://jelly-claw.com" target="_blank" rel="noopener" style="position:fixed;bottom:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;background:rgba(19,19,19,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:999px;color:#a89980;font:11px/1 'Inter',sans-serif;letter-spacing:.16em;text-decoration:none;text-transform:uppercase;z-index:9999">
+  <img src="/favicon.svg" width="20" height="20" alt=""><span>genie</span>
+</a>
+
+</body>
+</html>
